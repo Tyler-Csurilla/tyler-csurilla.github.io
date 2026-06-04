@@ -19,7 +19,7 @@ const createTheme = (
 
 export const defaultThemes: Record<string, Theme> = {
   light: createTheme(
-    "Light Mode 🌞",
+    "Light",
     "#E8E8E8",
     "#333333",
     "#777777",
@@ -27,7 +27,7 @@ export const defaultThemes: Record<string, Theme> = {
     '"Inter", sans-serif'
   ),
   dark: createTheme(
-    "Dark Mode 🌑",
+    "Dark",
     "#282828",
     "#E0E0E0",
     "#A0A0A0",
@@ -35,7 +35,7 @@ export const defaultThemes: Record<string, Theme> = {
     '"Inter", sans-serif'
   ),
   morning_mist: createTheme(
-    "Morning Mist 🌫️",
+    "Mist",
     "#F5F8FC",
     "#2E2C3C",
     "#7E76A3",
@@ -43,7 +43,7 @@ export const defaultThemes: Record<string, Theme> = {
     '"Montserrat", sans-serif'
   ),
   pastel_pop: createTheme(
-    "Pastel Pop 🍭",
+    "Rose",
     "#FFF7F9",
     "#3C2C33",
     "#AE8F97",
@@ -51,7 +51,7 @@ export const defaultThemes: Record<string, Theme> = {
     '"Quicksand", sans-serif'
   ),
   arctic_aura: createTheme(
-    "Arctic Aura ❄️",
+    "Arctic",
     "#F0FAFF",
     "#234D70",
     "#5DA4C5",
@@ -59,7 +59,7 @@ export const defaultThemes: Record<string, Theme> = {
     '"Nunito", sans-serif'
   ),
   midnight_circuit: createTheme(
-    "Midnight Circuit ⚡",
+    "Midnight",
     "#12141B",
     "#D1D9FF",
     "#6B79A6",
@@ -67,7 +67,7 @@ export const defaultThemes: Record<string, Theme> = {
     '"Roboto Mono", monospace'
   ),
   noir_orchard: createTheme(
-    "Noir Orchard 🌿",
+    "Forest",
     "#1A221A",
     "#DBFCD6",
     "#6E8F6A",
@@ -75,7 +75,7 @@ export const defaultThemes: Record<string, Theme> = {
     '"Merriweather", serif'
   ),
   crimson_void: createTheme(
-    "Crimson Void 🩸",
+    "Crimson",
     "#1B1314",
     "#F2CDD0",
     "#9C6E72",
@@ -83,7 +83,7 @@ export const defaultThemes: Record<string, Theme> = {
     '"Poppins", sans-serif'
   ),
   random: {
-    title: "Random Theme 🎲",
+    title: "Random",
     background: {
       base: "",
       light1: "",

@@ -38,7 +38,10 @@ const TimelineEventDot: React.FC<{
   const isLeft = index % 2 === 0;
 
   return (
-    <div className="timeline-event" style={{ top: position }}>
+    <div
+      className={`timeline-event${isActive ? " active" : ""}`}
+      style={{ top: position }}
+    >
       <div className="timeline-event-dot" ref={dotRef} />
       <div
         className={`timeline-event-content ${isLeft ? "left" : "right"}`}

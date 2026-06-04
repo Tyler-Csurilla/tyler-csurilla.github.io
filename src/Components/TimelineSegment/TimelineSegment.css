@@ -24,6 +24,10 @@
     z-index: 3;
 }
 
+.timeline-event.active {
+    z-index: 20;
+}
+
 .timeline-event-dot {
     position: absolute;
     width: 0.5rem;
@@ -125,7 +129,8 @@
     gap: 0.5rem;
     margin-bottom: 0.5rem;
     color: var(--accent-light1);
-    z-index: -233;
+    position: relative;
+    z-index: 1;
 }
 
 .left .timeline-tooltip-time-period {
@@ -240,9 +245,11 @@
         margin: 0 0 0.25rem 0;
         font-size: 0.98rem;
         text-align: center;
+        min-width: min(16rem, calc(100vw - 4rem));
         max-width: min(calc(100vw - 4rem), 30rem);
         white-space: normal;
         word-wrap: break-word;
+        padding: 1rem 1.25rem;
     }
 
     .timeline-tooltip-time-period {
@@ -257,5 +264,19 @@
         right: auto !important;
         transform: translate(-50%, -50%) !important;
         max-width: calc(100vw - 3rem);
+        width: min(34rem, calc(100vw - 3rem));
+        max-height: calc(100vh - 4rem);
+        overflow-y: auto;
+        z-index: 1000;
+    }
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .timeline-event-title:hover,
+    .timeline-event-title:focus {
+        background: linear-gradient(to top,
+                rgb(from var(--background-dark3) r g b / 75%) 0%,
+                rgb(from var(--background-dark1) r g b / 100%) 100%);
+        color: white;
     }
 }

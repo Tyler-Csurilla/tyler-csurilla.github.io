@@ -19,7 +19,6 @@ const ThemeSwitcher: React.FC = () => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  // Format theme names for display (convert underscore to space and capitalize words)
   const formatThemeName = (name: string): string => {
     return name
       .split("_")
@@ -27,12 +26,10 @@ const ThemeSwitcher: React.FC = () => {
       .replace(/\b\w/g, (char) => char.toUpperCase());
   };
 
-  // Toggle between light and dark themes
   const toggleLightDark = () => {
     switchToThemeName(themeIsLight ? "dark" : "light");
   };
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -51,19 +48,6 @@ const ThemeSwitcher: React.FC = () => {
     };
   }, []);
 
-  // Extract emoji from theme title
-  const extractEmoji = (title: string): string => {
-    const emojiRegex = /\p{Emoji}/u;
-    const match = title.match(emojiRegex);
-    return match ? match[0] : "🎨"; // Default if no emoji found
-  };
-
-  // Extract theme name without emoji for display
-  const extractNameWithoutEmoji = (title: string): string => {
-    return title.replace(/\p{Emoji}+/gu, "").trim();
-  };
-
-  // Get theme title safely
   const getThemeTitle = (name: string): string => {
     const theme = getTheme(name);
     return theme?.title || formatThemeName(name);
@@ -72,7 +56,6 @@ const ThemeSwitcher: React.FC = () => {
   return (
     <div className="theme-switcher-container">
       <div className="theme-switcher-pill">
-        {/* Light/Dark Toggle */}
         <button
           className="theme-switcher-section left"
           onClick={toggleLightDark}
@@ -86,25 +69,18 @@ const ThemeSwitcher: React.FC = () => {
           {!themeIsLight ? <SunIcon /> : <MoonIcon />}
         </button>
 
-        {/* Next Theme Button */}
         <button
           className="theme-switcher-section middle"
           onClick={switchToNextTheme}
-          title={`Switch to ${extractNameWithoutEmoji(
-            getThemeTitle(nextThemeName)
-          )} theme`}
-          aria-label={`Switch to ${extractNameWithoutEmoji(
-            getThemeTitle(nextThemeName)
-          )} theme`}
+          title={`Switch to ${getThemeTitle(nextThemeName)} theme`}
+          aria-label={`Switch to ${getThemeTitle(nextThemeName)} theme`}
         >
           <ArrowRightIcon />
           <span className="current-theme-name">
-            {extractEmoji(getThemeTitle(nextThemeName))}{" "}
-            {extractNameWithoutEmoji(getThemeTitle(nextThemeName))}
+            {getThemeTitle(nextThemeName)}
           </span>
         </button>
 
-        {/* Theme Dropdown */}
         <div className="theme-switcher-section right">
           <button
             ref={buttonRef}
@@ -134,7 +110,6 @@ const ThemeSwitcher: React.FC = () => {
             <ul className="themes-list">
               {availableThemes.map((name) => {
                 const themeTitle = getThemeTitle(name);
-
                 const isDarkMode = name === "dark";
 
                 return (
@@ -160,16 +135,10 @@ const ThemeSwitcher: React.FC = () => {
                       }
                     }}
                   >
-                    <span className="theme-emoji">
-                      {extractEmoji(themeTitle)}
-                    </span>
-                    <span className="theme-name">
-                      {extractNameWithoutEmoji(themeTitle)}
-                    </span>
+                    <span className="theme-name">{themeTitle}</span>
                   </li>
                 );
               })}
-              {/* Add option below for making a customized theme linking to /theme */}
               <Link
                 to="/theme"
                 style={{
@@ -177,7 +146,7 @@ const ThemeSwitcher: React.FC = () => {
                 }}
               >
                 <li
-                  className={`theme-item`}
+                  className="theme-item"
                   role="menuitem"
                   tabIndex={0}
                   onKeyDown={(e) => {
@@ -192,7 +161,6 @@ const ThemeSwitcher: React.FC = () => {
                       "rgb(from var(--background-dark2) r g b / 25%)",
                   }}
                 >
-                  <span className="theme-emoji">🎨</span>
                   <span className="theme-name">Create</span>
                 </li>
               </Link>

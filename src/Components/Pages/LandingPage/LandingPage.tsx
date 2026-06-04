@@ -1,6 +1,9 @@
 import { motion } from "motion/react";
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
+import archiveDemo from "../../../Assets/archive/archive_demo.gif";
+import archiveFallback from "../../../Assets/archive/fallback.png";
 import isColorLight from "../../../utils/calculation/isColorLight";
 import { useTheme } from "../../../utils/hooks/useTheme";
 import LogoHeadshot from "../../Logo/LandingLogo";
@@ -18,6 +21,14 @@ const LandingPage: React.FC = () => {
 
   const scrollIndicatorRef = useRef<HTMLDivElement>(null);
   const [showScrollIndicator, setShowScrollIndicator] = useState(true);
+  const routeSearchParams = new URLSearchParams(location.search);
+  const pageSearchParams = new URLSearchParams(window.location.search);
+  const showHistoryModal =
+    routeSearchParams.get("from") === "history" ||
+    pageSearchParams.get("from") === "history";
+  const [historyModalDismissed, setHistoryModalDismissed] = useState(false);
+  const [archiveDemoLoaded, setArchiveDemoLoaded] = useState(false);
+  const shouldShowHistoryModal = showHistoryModal && !historyModalDismissed;
 
   //   handling scroll behavior for hash links
   useEffect(() => {
@@ -303,13 +314,13 @@ const LandingPage: React.FC = () => {
       link: "https://www.bny.com/",
     },
     {
-      timePeriod: "2025 - Present",
+      timePeriod: "2025 - May 2026",
       label: "PNC - Full‑Stack Engineer",
       icon: rightArrowIcon,
       description: (
         <div className="tt-card">
           <p className="tt-heading">
-            <strong>Current Position</strong>
+            <strong>Most Recent Position</strong>
           </p>
 
           <p className="tt-subtitle">
@@ -318,11 +329,25 @@ const LandingPage: React.FC = () => {
 
           <br />
           <ul className="tt-list">
+            <li>
+              Built and maintained full-stack features for enterprise financial
+              technology workflows.
+            </li>
+            <li>
+              Collaborated across product, QA, and engineering to deliver
+              reliable internal applications.
+            </li>
+            <li>
+              Strengthened production systems through debugging, UI polish, and
+              backend integration work.
+            </li>
           </ul>
 
           <p className="tt-note">
             <em>
-              At PNC I continue to grow professionally, tackling new challenges in the financial technology space.
+              My PNC work sharpened the same skills I bring to every project:
+              clear communication, thoughtful UX, and pragmatic full-stack
+              delivery in high-trust environments.
             </em>
           </p>
         </div>
@@ -331,8 +356,106 @@ const LandingPage: React.FC = () => {
     },
   ];
 
+  const historyModal =
+    shouldShowHistoryModal &&
+    createPortal(
+        <div
+          className="history-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="history-modal-title"
+        >
+          <button
+            className="history-modal__backdrop"
+            aria-label="Close project introduction"
+            onClick={() => setHistoryModalDismissed(true)}
+          />
+
+          <motion.section
+            className="history-modal__panel"
+            initial={{ opacity: 0, y: 18, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.28, ease: "easeOut" }}
+          >
+            <button
+              className="history-modal__close"
+              aria-label="Close project introduction"
+              onClick={() => setHistoryModalDismissed(true)}
+            >
+              &times;
+            </button>
+
+            <div className="history-modal__visual" aria-hidden="true">
+              <div className="history-modal__source">
+                <span>Welcome from</span>
+                <strong>seethehistoryofsomebody.com</strong>
+              </div>
+              <div className="history-modal__media-frame">
+                <img
+                  className="history-modal__media history-modal__media--fallback"
+                  src={archiveFallback}
+                  alt=""
+                />
+                <img
+                  className={`history-modal__media history-modal__media--demo ${
+                    archiveDemoLoaded ? "loaded" : ""
+                  }`}
+                  src={archiveDemo}
+                  alt=""
+                  onLoad={() => setArchiveDemoLoaded(true)}
+                />
+              </div>
+            </div>
+
+            <div className="history-modal__content">
+              <p className="history-modal__kicker">
+                Thanks for visiting
+              </p>
+              <h2 id="history-modal-title">
+                I am looking for my next software engineering role.
+              </h2>
+              <p>
+                The history site is not a real service yet. It is a side
+                project I am building because I like making thoughtful things
+                that help people hold onto what matters.
+              </p>
+              <p>
+                The idea is simple: a warm archive for family photos, captions,
+                timelines, and stories. More importantly, I am Tyler Csurilla,
+                a recently unemployed full-stack engineer in Pittsburgh, and I
+                am actively looking for work.
+              </p>
+              <p className="history-modal__availability">
+                If your team needs someone who can build thoughtfully across the
+                stack and care about the product details, I would love to talk.
+              </p>
+
+              <div className="history-modal__actions">
+                <a
+                  href="https://linkedin.com/in/csurilla"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  LinkedIn
+                </a>
+                <a
+                  href="https://github.com/tyler-csurilla"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub
+                </a>
+              </div>
+            </div>
+          </motion.section>
+        </div>,
+      document.body
+    );
+
   return (
-    <div className="landing-page">
+    <>
+      {historyModal}
+      <div className="landing-page">
       <div className="landing-page__header">
         <LogoHeadshot />
       </div>
@@ -501,7 +624,8 @@ const LandingPage: React.FC = () => {
       <br />
       <br />
       <br />
-    </div>
+      </div>
+    </>
   );
 };
 
