@@ -6,61 +6,92 @@
     isolation: isolate;
 }
 
+/* On a pseudo-element so it paints above the particle canvas. */
 .app-layout::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -2;
-    background: inherit;
     pointer-events: none;
+    background:
+        radial-gradient(
+            60rem 26rem at 50% -8rem,
+            color-mix(in srgb, var(--accent-base) 14%, transparent),
+            transparent 70%
+        ),
+        linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--background-dark5) 32%, transparent) 0,
+            transparent 22rem
+        );
+}
+
+.app-layout::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    opacity: 0.14;
+    z-index: -1;
+    background-image: url("../../Assets/noise-texture.svg");
+    pointer-events: none;
+}
+
+.app-layout__theme-switcher {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 100;
 }
 
 .app-layout__main-content {
     flex: 1;
     position: relative;
+    width: min(100% - 2rem, var(--column));
     margin-inline: auto;
-    border-radius: 1rem;
-    padding-block: 2rem;
-    backdrop-filter: blur(0.1rem);
-
-    margin-block: 2rem;
-    width: min(100% - 2rem, 39rem);
+    margin-block: 1.25rem 2rem;
+    padding-block: 1rem 2rem;
     box-sizing: border-box;
 }
 
 .app-layout__main-content::before {
     content: "";
     position: absolute;
-    inset: 0;
-    z-index: 2;
-    mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
-    pointer-events: none;
-}
-
-
-.app-layout::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    opacity: 0.2;
+    inset: 0 -1.5rem;
     z-index: -1;
-    background-image: url('../../Assets/noise-texture.svg');
+    border-inline: 1px solid var(--line);
+    background: linear-gradient(
+        180deg,
+        transparent 0,
+        color-mix(in srgb, var(--primary-base) 3%, transparent) 20rem,
+        color-mix(in srgb, var(--primary-base) 3%, transparent)
+            calc(100% - 20rem),
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        black 14rem,
+        black calc(100% - 14rem),
+        transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        black 14rem,
+        black calc(100% - 14rem),
+        transparent 100%
+    );
     pointer-events: none;
-    border-radius: inherit;
 }
-
-
-
 
 @media (max-width: 768px) {
-
     .app-layout__main-content {
-        margin-block: 1rem;
-        border-radius: 0.5rem;
-        padding-block: 1rem;
-        width: min(100% - 1rem, 39rem);
+        width: min(100% - 2rem, var(--column));
+        margin-block: 0.75rem 1.5rem;
+        padding-block: 0.5rem 1.5rem;
     }
 
-
+    .app-layout__main-content::before {
+        inset: 0 -0.5rem;
+    }
 }

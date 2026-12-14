@@ -26,14 +26,19 @@ export interface Theme {
   font_family: string;
 }
 
+/** Screen point a theme change animates out from. */
+export type ThemeOrigin = { x: number; y: number };
+
 export interface ThemeContextValue {
   currentTheme: Theme;
   nextThemeName: string;
   themeName: string;
-  switchToNextTheme: () => void;
+  switchToNextTheme: (origin?: ThemeOrigin) => void;
   availableThemes: string[];
-  switchToThemeName: (newThemeName: string) => void;
-  addNewTheme: (newThemeName: string, newTheme: Theme) => void;
+  switchToThemeName: (newThemeName: string, origin?: ThemeOrigin) => void;
+  addNewTheme: (newThemeName: string, newTheme: Theme) => string;
+  removeTheme: (name: string) => void;
+  isCustomTheme: (name: string) => boolean;
   themeIsLight: boolean;
   getTheme: (name: string) => Theme | undefined;
 }

@@ -1,5 +1,8 @@
 import { Theme } from "../types/theme";
-import { generateColorScale } from "../utils/theme/generateColorScale";
+import {
+  generateColorScale,
+  hslToHex,
+} from "../utils/theme/generateColorScale";
 
 const createTheme = (
   title: string,
@@ -16,6 +19,28 @@ const createTheme = (
   accent: generateColorScale(accentColor),
   font_family: fontFamily,
 });
+
+// Random, but readable: one hue family for the surface and text, with a
+// roughly complementary accent.
+export function createRandomTheme(): Theme {
+  const hue = Math.random();
+  const dark = Math.random() < 0.5;
+  const accentHue = (hue + 0.4 + Math.random() * 0.2) % 1;
+  const sat = 0.15 + Math.random() * 0.2;
+
+  return createTheme(
+    "Random",
+    hslToHex(
+      hue,
+      sat,
+      dark ? 0.09 + Math.random() * 0.05 : 0.93 + Math.random() * 0.04
+    ),
+    hslToHex(hue, 0.3, dark ? 0.88 : 0.17),
+    hslToHex(hue, 0.2, dark ? 0.62 : 0.42),
+    hslToHex(accentHue, 0.6 + Math.random() * 0.25, dark ? 0.62 : 0.45),
+    '"Inter", sans-serif'
+  );
+}
 
 export const defaultThemes: Record<string, Theme> = {
   light: createTheme(
@@ -82,64 +107,5 @@ export const defaultThemes: Record<string, Theme> = {
     "#FF445E",
     '"Poppins", sans-serif'
   ),
-  random: {
-    title: "Random",
-    background: {
-      base: "",
-      light1: "",
-      light2: "",
-      dark1: "",
-      dark2: "",
-      light3: "",
-      light4: "",
-      light5: "",
-      dark3: "",
-      dark4: "",
-      dark5: "",
-    },
-    primary: {
-      base: "",
-      light1: "",
-      light2: "",
-      dark1: "",
-      dark2: "",
-      light3: "",
-      light4: "",
-      light5: "",
-      dark3: "",
-      dark4: "",
-      dark5: "",
-    },
-    secondary: {
-      base: "",
-      light1: "",
-      light2: "",
-      dark1: "",
-      dark2: "",
-      light3: "",
-      light4: "",
-      light5: "",
-      dark3: "",
-      dark4: "",
-      dark5: "",
-    },
-    accent: {
-      base: "",
-      light1: "",
-      light2: "",
-      dark1: "",
-      dark2: "",
-      light3: "",
-      light4: "",
-      light5: "",
-      dark3: "",
-      dark4: "",
-      dark5: "",
-    },
-    font_family: '"Inter", sans-serif',
-  },
+  random: createRandomTheme(),
 };
-
-export const themes: Record<string, Theme> = JSON.parse(
-  JSON.stringify(defaultThemes)
-);

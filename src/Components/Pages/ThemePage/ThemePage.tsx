@@ -132,13 +132,7 @@ const ThemePage: React.FC = () => {
         return;
       }
     }
-    const storedCustomThemes = JSON.parse(
-      localStorage.getItem("customThemes") || "{}"
-    );
-    storedCustomThemes[customTheme.title] = customTheme;
-    localStorage.setItem("customThemes", JSON.stringify(storedCustomThemes));
-    addNewTheme(customTheme.title, customTheme);
-    switchToThemeName(customTheme.title);
+    switchToThemeName(addNewTheme(customTheme.title, customTheme));
   };
 
   return (

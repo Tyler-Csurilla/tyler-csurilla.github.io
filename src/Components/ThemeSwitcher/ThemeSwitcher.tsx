@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { ThemeOrigin } from "../../types/theme";
 import { useTheme } from "../../utils/hooks/useTheme";
 import { ArrowDownIcon, ArrowRightIcon, MoonIcon, SunIcon } from "./Icons";
 import "./ThemeSwitcher.css";
+
+const centerOf = (el: Element): ThemeOrigin => {
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+};
 
 const ThemeSwitcher: React.FC = () => {
   const {
@@ -13,6 +19,8 @@ const ThemeSwitcher: React.FC = () => {
     themeIsLight,
     nextThemeName,
     getTheme,
+    isCustomTheme,
+    removeTheme,
   } = useTheme();
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -26,8 +34,9 @@ const ThemeSwitcher: React.FC = () => {
       .replace(/\b\w/g, (char) => char.toUpperCase());
   };
 
-  const toggleLightDark = () => {
-    switchToThemeName(themeIsLight ? "dark" : "light");
+  const getThemeTitle = (name: string): string => {
+    const theme = getTheme(name);
+    return theme?.title || formatThemeName(name);
   };
 
   useEffect(() => {
@@ -41,24 +50,29 @@ const ThemeSwitcher: React.FC = () => {
         setDropdownOpen(false);
       }
     };
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setDropdownOpen(false);
+    };
 
     document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKey);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKey);
     };
   }, []);
-
-  const getThemeTitle = (name: string): string => {
-    const theme = getTheme(name);
-    return theme?.title || formatThemeName(name);
-  };
 
   return (
     <div className="theme-switcher-container">
       <div className="theme-switcher-pill">
         <button
           className="theme-switcher-section left"
-          onClick={toggleLightDark}
+          onClick={(e) =>
+            switchToThemeName(
+              themeIsLight ? "dark" : "light",
+              centerOf(e.currentTarget)
+            )
+          }
           title={
             themeIsLight ? "Switch to dark theme" : "Switch to light theme"
           }
@@ -66,12 +80,14 @@ const ThemeSwitcher: React.FC = () => {
             themeIsLight ? "Switch to dark theme" : "Switch to light theme"
           }
         >
-          {!themeIsLight ? <SunIcon /> : <MoonIcon />}
+          <span className="theme-switcher-icon" key={String(themeIsLight)}>
+            {!themeIsLight ? <SunIcon /> : <MoonIcon />}
+          </span>
         </button>
 
         <button
           className="theme-switcher-section middle"
-          onClick={switchToNextTheme}
+          onClick={(e) => switchToNextTheme(centerOf(e.currentTarget))}
           title={`Switch to ${getThemeTitle(nextThemeName)} theme`}
           aria-label={`Switch to ${getThemeTitle(nextThemeName)} theme`}
         >
@@ -94,13 +110,6 @@ const ThemeSwitcher: React.FC = () => {
             <ArrowDownIcon />
           </button>
 
-          {dropdownOpen && (
-            <div
-              className="dropdown-backdrop"
-              onClick={() => setDropdownOpen(false)}
-            />
-          )}
-
           <div
             id="theme-dropdown"
             ref={dropdownRef}
@@ -109,8 +118,9 @@ const ThemeSwitcher: React.FC = () => {
           >
             <ul className="themes-list">
               {availableThemes.map((name) => {
-                const themeTitle = getThemeTitle(name);
-                const isDarkMode = name === "dark";
+                const theme = getTheme(name);
+                const select = (el: Element) =>
+                  switchToThemeName(name, centerOf(el));
 
                 return (
                   <li
@@ -118,53 +128,55 @@ const ThemeSwitcher: React.FC = () => {
                     className={`theme-item ${
                       themeName === name ? "active" : ""
                     }`}
-                    onClick={() => {
-                      switchToThemeName(name);
-                    }}
-                    style={{
-                      borderBottom: isDarkMode
-                        ? "1px solid rgb(from var(--background-dark2) r g b / 50%)"
-                        : "none",
-                    }}
-                    role="menuitem"
-                    tabIndex={0}
+                    onClick={(e) => select(e.currentTarget)}
+                    role="menuitemradio"
+                    aria-checked={themeName === name}
+                    tabIndex={dropdownOpen ? 0 : -1}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
-                        switchToThemeName(name);
-                        setDropdownOpen(false);
+                        e.preventDefault();
+                        select(e.currentTarget);
                       }
                     }}
                   >
-                    <span className="theme-name">{themeTitle}</span>
+                    {theme && (
+                      <span
+                        className="theme-swatch"
+                        aria-hidden="true"
+                        style={{ background: theme.background.base }}
+                      >
+                        <span style={{ background: theme.primary.base }} />
+                        <span style={{ background: theme.accent.base }} />
+                      </span>
+                    )}
+                    <span className="theme-name">{getThemeTitle(name)}</span>
+                    {isCustomTheme(name) && (
+                      <button
+                        type="button"
+                        className="theme-remove"
+                        aria-label={`Delete ${getThemeTitle(name)} theme`}
+                        title="Delete theme"
+                        tabIndex={dropdownOpen ? 0 : -1}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeTheme(name);
+                        }}
+                      >
+                        ×
+                      </button>
+                    )}
                   </li>
                 );
               })}
-              <Link
-                to="/theme"
-                style={{
-                  color: "var(----background-light4)",
-                }}
-              >
-                <li
-                  className="theme-item"
-                  role="menuitem"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      setDropdownOpen(false);
-                    }
-                  }}
-                  style={{
-                    borderTop:
-                      "1px solid rgb(from var(--background-dark2) r g b / 50%)",
-                    backgroundColor:
-                      "rgb(from var(--background-dark2) r g b / 25%)",
-                  }}
-                >
-                  <span className="theme-name">Create</span>
-                </li>
-              </Link>
             </ul>
+            <Link
+              to="/theme"
+              className="theme-create-link"
+              tabIndex={dropdownOpen ? 0 : -1}
+              onClick={() => setDropdownOpen(false)}
+            >
+              <span aria-hidden="true">+</span> Create your own
+            </Link>
           </div>
         </div>
       </div>
